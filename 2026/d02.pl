@@ -43,30 +43,18 @@ for my $code (@f)
 
 for my $code (@f)
 {
-    my @c = split(//, $code);
+    my %cfrq = frequency split(//, $code);
 
     my $stage2 = 0;
-    my $a = 'r';
-
-    my $fc = scalar(@c);
+    my $x = 'r';
     my $fs = '';
-    R: while ($fc > 0)
+    while (%cfrq)
     {
-        for my $d (reverse(1..6))
-        {
-            for my $i (0..$#c)
-            {
-                next unless defined $c[$i];
-                if ($dist{$a,$c[$i]} == $d)
-                {
-                    $fs .= $a = $c[$i];
-                    delete($c[$i]);
-                    $fc--;
-                    $stage2 += $d;
-                    next R;
-                }
-            }
-        }
+        my $y = (sort { $dist{$x,$b} <=> $dist{$x,$a} } keys %cfrq)[0];
+        $stage2 += $dist{$x,$y} + length($p) * ($cfrq{$y} - 1);
+        $fs .= $y;
+        delete $cfrq{$y};
+        $x = $y;
     }
 
     say "Stage 2 ($code -> $fs): ", $stage2;
