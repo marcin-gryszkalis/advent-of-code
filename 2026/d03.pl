@@ -36,14 +36,12 @@ my $w = length($f[0]);
 my $maxy = $h - 1;
 my $maxx = $w - 1;
 
-
 for my $sx (0..$maxx-1)
 {
     for my $sy (0..$maxy-1)
     {
         next unless $t->{$sx,$sy} eq '#';
 
-        #for my $i (1..min($maxy-$sy, $maxx-$sx))
         for my $i (1..(($maxy-$sy) + ($maxx-$sx)))
         {
             for my $j (0..$i-1)
@@ -66,19 +64,10 @@ for my $sx (0..$maxx-1)
                 my $x4 = $x3 + $dx4;
                 my $y4 = $y3 + $dy4;
 
-                next if $x2 < 0 || $x2 > $maxx;
-                next if $x3 < 0 || $x3 > $maxx;
-                next if $x4 < 0 || $x4 > $maxx;
-                next if $y2 < 0 || $y2 > $maxy;
-                next if $y3 < 0 || $y3 > $maxy;
-                next if $y4 < 0 || $y4 > $maxy;
-
-                if (
-                    $sx == 0 && $sy == 0 && $i == 4
-                )
-                {
-                    say "$sx/$sy/$i/$j :: $x2,$y2=$t->{$x2,$y2} | $x3,$y3=$t->{$x3,$y3} | $x4,$y4=$t->{$x4,$y4}";
-                }
+                next if
+                    $x2 < 0 || $x2 > $maxx || $y2 < 0 || $y2 > $maxy ||
+                    $x3 < 0 || $x3 > $maxx || $y3 < 0 || $y3 > $maxy ||
+                    $x4 < 0 || $x4 > $maxx || $y4 < 0 || $y4 > $maxy;
 
                 next unless
                     $t->{$x2,$y2} eq '#' &&
@@ -92,10 +81,6 @@ for my $sx (0..$maxx-1)
 
     }
 }
-
-
-
-
 
 say "Stage 1: ", $stage1;
 say "Stage 2: ", $stage2;
