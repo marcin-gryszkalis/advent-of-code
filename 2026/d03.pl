@@ -20,12 +20,14 @@ my $x = 0;
 my $y = 0;
 my $t;
 
+my @l = ();
 for (@f)
 {
     $x = 0;
     for my $v (split//)
     {
         $t->{$x,$y} = $v;
+        push(@l, {x => $x, y => $y}) if $v eq '#';
         $x++;
     }
     $y++;
@@ -36,49 +38,33 @@ my $w = length($f[0]);
 my $maxy = $h - 1;
 my $maxx = $w - 1;
 
-for my $sx (0..$maxx-1)
+for my $i (0..$#l-1)
 {
-    for my $sy (0..$maxy-1)
+    for my $j ($i+1..$#l)
     {
-        next unless $t->{$sx,$sy} eq '#';
+        my $x1 = $l[$i]->{x};
+        my $y1 = $l[$i]->{y};
 
-        for my $i (1..(($maxy-$sy) + ($maxx-$sx)))
-        {
-            for my $j (0..$i-1)
-            {
-                my $d1 = $i - $j; # dist on straight
-                my $d2 = $j;      # dist after rotation
+        my $x2 = $l[$j]->{x};
+        my $y2 = $l[$j]->{y};
 
-                my $dx2 = $d1;
-                my $dy2 = $d2;
-                my $x2 = $sx + $dx2;
-                my $y2 = $sy + $dy2;
+        next if $x2 <= $x1 || $y2 < $y1;
 
-                my $dx3 = -$d2;
-                my $dy3 = $d1;
-                my $x3 = $x2 + $dx3;
-                my $y3 = $y2 + $dy3;
+        my $dx = $x2 - $x1;
+        my $dy = $y2 - $y1;
 
-                my $dx4 = -$d1;
-                my $dy4 = -$d2;
-                my $x4 = $x3 + $dx4;
-                my $y4 = $y3 + $dy4;
+        my $x3 = $x1 - $dy;
+        my $y3 = $y1 + $dx;
 
-                next if
-                    $x2 < 0 || $x2 > $maxx || $y2 < 0 || $y2 > $maxy ||
-                    $x3 < 0 || $x3 > $maxx || $y3 < 0 || $y3 > $maxy ||
-                    $x4 < 0 || $x4 > $maxx || $y4 < 0 || $y4 > $maxy;
+        my $x4 = $x1 + $dx - $dy;
+        my $y4 = $y1 + $dx + $dy;
 
-                next unless
-                    $t->{$x2,$y2} eq '#' &&
-                    $t->{$x3,$y3} eq '#' &&
-                    $t->{$x4,$y4} eq '#';
+        next unless
+            ($t->{$x3,$y3} // '') eq '#' &&
+            ($t->{$x4,$y4} // '') eq '#';
 
-                $stage1++ if $j == 0;
-                $stage2++;
-            }
-        }
-
+        $stage1++ if $y1 == $y2;
+        $stage2++;
     }
 }
 
