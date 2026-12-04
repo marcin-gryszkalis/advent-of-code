@@ -13,38 +13,37 @@ $; = ',';
 
 my @f = read_file(\*STDIN, chomp => 1);
 
-my $stage1 = 0;
-my $stage2 = 0;
-
-for (@f)
+for my $stage (1..2)
 {
-    #s/\?/./g;
-    my $l = length;
-    my @b = split//;
-    push(@b, ('?') x $l));
-
-    BL: for my $bl (1..$l)
+    my $score = 0;
+    for (@f)
     {
-        my @p = ('?') x $bl;
-        for my $bi (0..ceil($l/$bl))
+        my $l = length;
+        my @b = split//;
+        push(@b, ('?') x $l);
+
+        BL: for my $bl (1..$l)
         {
-            say "$bl -- $bi: ", @p;
-            for my $i (0..$bl-1)
+            my @p = ('?') x $bl;
+            for my $bi (0..int($l/$bl))
             {
-                next BL if (
-                    $p[$i] ne '?' &&
-                    $b[$bi * $bl +$i] ne '?' &&
-                    $b[$bi * $bl +$i] ne $p[$i]
-                    );
+                for my $i (0..$bl-1)
+                {
+                    next BL if
+                        $p[$i] ne '?' &&
+                        $b[$bi * $bl + $i] ne '?' &&
+                        $b[$bi * $bl + $i] ne $p[$i];
 
-                $p[$i] = $b[$bi * $bl +$i] if ($b[$bi * $bl +$i] ne '?');
+                    $p[$i] = $b[$bi * $bl + $i] if $b[$bi * $bl + $i] ne '?';
+                }
             }
+
+            $score += $bl;
+            last;
         }
-
-        $stage1 += $bl;
-        last;
     }
-}
 
-say "Stage 1: ", $stage1;
-say "Stage 2: ", $stage2;
+    say "Stage $stage: ", $score;
+
+    @f = (join("",@f));
+}
