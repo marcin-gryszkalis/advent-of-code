@@ -13,66 +13,68 @@ $; = ',';
 
 my $f = read_file(\*STDIN, chomp => 1);
 
-my $stage1 = 0;
-my $stage2 = 0;
-
 $f =~ s/[\[\]]//g;
-my @b = split/\s+/, $f;
-# scalar context gives an iterator
+my @bs = split/\s+/, $f;
 
-my %found;
-for my $psh (1..3)
+my %found = (0 => 1);
+my %found_stage1 = (0 => 1);
+
+my @s = (0);
+my @sl = (0);
+
+while (1)
 {
-    my $it = variations_with_repetition(\@b, $psh);
+    my $v0 = shift(@s);
+    last unless defined $v0;
 
-    my $i = 0;
-    while (my $bs = $it->next)
+    my $lvl = shift(@sl);
+
+    for my $b (@bs)
     {
-        my $v = 0;
+        my $v = $v0;
 
-        for my $b (@$bs)
+        if ($b =~ /^\d+$/)
         {
-            if ($b =~ /^\d+$/)
-            {
-                $v = $v.$b;
-            }
-            elsif ($b =~ /^\*(\d+)/)
-            {
-                $v = $v * $1;
-            }
-            elsif ($b =~ /^\/(\d+)/)
-            {
-                $v = $v / $1;
-            }
-            elsif ($b =~ /^(\d+)->(\d+)/)
-            {
-                my ($a,$b) = ($1,$2);
-                $v =~ s/$a/$b/g;
-            }
-            elsif ($b =~ /oct/)
-            {
-                $v = sprintf("%o", $v);
-            }
-            elsif ($b =~ /bksp/)
-            {
-                $v =~ s/.$//;
-            }
-            else
-            {
-                die "invalid button";
-            }
-
-            $v = int("0$v");
+            $v = $v.$b;
+        }
+        elsif ($b =~ /^\*(\d+)/)
+        {
+            $v *= $1;
+        }
+        elsif ($b =~ /^\/(\d+)/)
+        {
+            $v /= $1;
+        }
+        elsif ($b =~ /^(\d+)->(\d+)/)
+        {
+            my ($m,$n) = ($1,$2);
+            $v =~ s/$m/$n/g;
+        }
+        elsif ($b =~ /oct/)
+        {
+            $v = sprintf("%o", $v);
+        }
+        elsif ($b =~ /bksp/)
+        {
+            $v =~ s/.$//;
+        }
+        else
+        {
+            die "invalid button";
         }
 
-        say "$psh $i: ".join(" ", @$bs)." = $v";
+        $v = int("0$v");
 
-        $i++;
+        next if $found{$v};
+        next if length($v) > 4;
 
+        $found_stage1{$v} = $lvl + 1 if !exists $found_stage1{$v} && $lvl < 3 ;
         $found{$v} = 1;
+        push(@s, $v);
+        push(@sl, $lvl+1);
     }
 }
 
-$stage1 = sum keys %found;
-say "Stage 1: ", $stage1;
-say "Stage 2: ", $stage2;
+say "Stage 1: ", sum keys %found_stage1;;
+say "Stage 2: ", sum keys %found;
+
