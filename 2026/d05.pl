@@ -20,41 +20,39 @@ my %found = (0 => 1);
 my %found_stage1 = (0 => 1);
 
 my @s = (0);
-my @sl = (0);
+my @sl = (1);
 
-while (1)
+while (@s)
 {
     my $v0 = shift(@s);
-    last unless defined $v0;
-
     my $lvl = shift(@sl);
 
-    for my $b (@bs)
+    for (@bs)
     {
         my $v = $v0;
 
-        if ($b =~ /^\d+$/)
+        if (/^\d+$/)
         {
-            $v = $v.$b;
+            $v = $v.$_;
         }
-        elsif ($b =~ /^\*(\d+)/)
+        elsif (/^\*(\d+)/)
         {
             $v *= $1;
         }
-        elsif ($b =~ /^\/(\d+)/)
+        elsif (/^\/(\d+)/)
         {
             $v /= $1;
         }
-        elsif ($b =~ /^(\d+)->(\d+)/)
+        elsif (/^(\d+)->(\d+)/)
         {
             my ($m,$n) = ($1,$2);
             $v =~ s/$m/$n/g;
         }
-        elsif ($b =~ /oct/)
+        elsif (/oct/)
         {
             $v = sprintf("%o", $v);
         }
-        elsif ($b =~ /bksp/)
+        elsif (/bksp/)
         {
             $v =~ s/.$//;
         }
@@ -65,16 +63,16 @@ while (1)
 
         $v = int("0$v");
 
-        next if $found{$v};
-        next if length($v) > 4;
+        next if $found{$v} or length($v) > 4;
 
-        $found_stage1{$v} = $lvl + 1 if !exists $found_stage1{$v} && $lvl < 3 ;
+        $found_stage1{$v} = $lvl if !exists $found_stage1{$v} && $lvl < 4;
         $found{$v} = 1;
+
         push(@s, $v);
-        push(@sl, $lvl+1);
+        push(@sl, $lvl + 1);
     }
 }
 
-say "Stage 1: ", sum keys %found_stage1;;
+say "Stage 1: ", sum keys %found_stage1;
 say "Stage 2: ", sum keys %found;
 
