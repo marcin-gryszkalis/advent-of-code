@@ -17,7 +17,7 @@ $f =~ s/[\[\]]//g;
 my @bs = split/\s+/, $f;
 
 my %found = (0 => 1);
-my %found_stage1 = (0 => 1);
+my $stage1 = 0;
 
 my @s = (0);
 my @sl = (1);
@@ -65,7 +65,7 @@ while (@s)
 
         next if $found{$v} or length($v) > 4;
 
-        $found_stage1{$v} = $lvl if !exists $found_stage1{$v} && $lvl < 4;
+        $stage1 += $v if $lvl < 4;
         $found{$v} = 1;
 
         push(@s, $v);
@@ -73,6 +73,5 @@ while (@s)
     }
 }
 
-say "Stage 1: ", sum keys %found_stage1;
+say "Stage 1: ", $stage1;
 say "Stage 2: ", sum keys %found;
-
