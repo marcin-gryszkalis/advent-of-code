@@ -1,0 +1,3 @@
+Seed: qkbfmvhp
+Password start: 1453
+Password length: 16
