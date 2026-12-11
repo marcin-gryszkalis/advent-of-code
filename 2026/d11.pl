@@ -18,4 +18,31 @@ $code =~ s/acc/\$acc/g;
 my $acc = 2026;
 eval $code;
 
+my $i = 9411264-10000;
+#$i = 0;
+my $d = 1;
+my @pos;
+my $fac = 2;
+my $found = 0;
+while (1)
+{
+    $acc = $i;
+    eval $code;
+    say "$i $acc";
+    if ($acc == 2026)
+    {
+        $d *= 2;
+        $found = 1;
+    }
+    elsif ($found)
+    {
+        last if $d == 1;
+        $d /= 2;
+        shift(@pos);
+        $i = $pos[0];
+    }
+
+    $i += $d;
+    unshift(@pos, $i);
+}
 say "Stage 1: ", $acc;
